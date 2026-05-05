@@ -5,7 +5,22 @@ const mongoose = require('mongoose');
 
 // Render'a eklediğimiz MONGO_URI değişkenini okuyoruz
 const uri = process.env.MONGO_URI;
+const veriSemasi = new mongoose.Schema({
+  baslik: String,
+  icerik: String,
+  tamamlandi: { type: Boolean, default: false },
+  tarih: { type: Date, default: Date.now }
+});
 
+const Veri = mongoose.model('Veri', veriSemasi);
+app.post('/ekle', async (req, res) => {
+  const yeniVeri = new Veri({
+    baslik: req.body.baslik,
+    icerik: req.body.icerik
+  });
+  await yeniVeri.save();
+  res.json({ mesaj: "Veri başarıyla kaydedildi!" });
+});
 mongoose.connect(uri)
   .then(() => console.log("MongoDB bağlantısı başarılı!"))
   .catch(err => console.log("Hata:", err));
